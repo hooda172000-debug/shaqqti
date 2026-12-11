@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مصاريف شقتي</title>
+<meta name="claude:search" content="تطبيق عربي شخصي لمصاريف الشقة بالجنيه المصري. الميزانية تُدخل بالريال السعودي وتتحول للجنيه بسعر صرف يحدده المستخدم، ويُضاف إليها ما يقبضه من جمعيات بالجنيه. يسجل المصاريف بالجنيه أو بالريال ويعرض المتبقي من الميزانية وتوزيع المصاريف حسب البند.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef4f4;--page:linear-gradient(160deg,#dff1ee 0%,#f4efe6 55%,#fbe9dc 100%);--card:rgba(255,255,255,.55);--field:rgba(255,255,255,.7);--ink:#1f2933;--mute:#5f6c78;--line:rgba(31,41,51,.12);--accent:#0f766e;--accent-ink:#fff;--ok:#15803d;--danger:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--page:linear-gradient(160deg,#0f2a2e 0%,#141b2d 55%,#26182b 100%);--card:rgba(255,255,255,.07);--field:rgba(255,255,255,.08);--ink:#eef2f6;--mute:#9aa8b6;--line:rgba(255,255,255,.14);--accent:#2dd4bf;--accent-ink:#04201c;--ok:#4ade80;--danger:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0f172a;--page:linear-gradient(160deg,#0f2a2e 0%,#141b2d 55%,#26182b 100%);--card:rgba(255,255,255,.07);--field:rgba(255,255,255,.08);--ink:#eef2f6;--mute:#9aa8b6;--line:rgba(255,255,255,.14);--accent:#2dd4bf;--accent-ink:#04201c;--ok:#4ade80;--danger:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);background-attachment:fixed;min-height:100vh;color:var(--ink);font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;line-height:1.6}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.3rem;margin:0 0 14px}
+h2{font-size:1rem;margin:0 0 10px}
+.total{background:linear-gradient(135deg,var(--accent),#0ea5e9);color:var(--accent-ink);border-radius:18px;padding:20px;margin-bottom:16px}
+.total small{opacity:.92;display:block}
+.total strong{display:block;font-size:2.4rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:var(--accent-ink)}
+.card{background:var(--card);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+input,select,button{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+input,select{flex:1}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.add{background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;cursor:pointer}
+.add.full{width:100%}
+label{color:var(--mute);font-size:.9rem;white-space:nowrap}
+.hint{color:var(--mute);font-size:.85rem;margin:0}
+.line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0}
+.line small{display:block;color:var(--mute)}
+.cat{margin-bottom:10px}
+.cat div:first-child{display:flex;justify-content:space-between;font-size:.9rem}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.track i{display:block;height:100%;background:var(--accent)}
+b{font-variant-numeric:tabular-nums}
+.pos{color:var(--ok)}
+.del{background:none;border:0;color:var(--danger);cursor:pointer;padding:0 8px}
+.empty{color:var(--mute);margin:0}
+.edit{background:none;border:0;color:var(--accent);cursor:pointer;padding:0 8px}
+[hidden]{display:none!important}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;direction:ltr}
+.ghost{background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>مصاريف شقتي</h1>
+<div class="row"><label for="month">الشهر</label><input id="month" type="month"></div>
+
+<div class="total">
+<small id="leftlbl">المتبقي من الميزانية (بالجنيه)</small><strong id="left">0.00</strong>
+<div class="bar"><i id="fill"></i></div>
+<small id="sum"></small>
+</div>
+
+<div class="card">
+<h2>الميزانية (ريال وجنيه)</h2>
+<div class="row"><input id="budget" type="number" inputmode="decimal" min="0" step="0.01" placeholder="الميزانية بالريال"></div>
+<div class="row"><input id="budgetE" type="number" inputmode="decimal" min="0" step="0.01" placeholder="الميزانية بالجنيه (اللي معاك جنيه)"></div>
+<div class="row"><label for="rate">سعر الريال بالجنيه</label><input id="rate" type="number" inputmode="decimal" min="0" step="0.01"></div>
+<p class="hint" id="conv"></p>
+<p class="hint">آخر سعر وجدته في البنوك المصرية نحو 14.3 جنيه للريال (17 نوفمبر 2026). السعر يتغير، فعدّله حسب سعر اليوم.</p>
+<div class="row" style="margin-top:8px"><button class="add full" id="saveb">حفظ</button><button class="del" id="delb">حذف الميزانية</button></div>
+</div>
+
+<div class="card">
+<h2>فلوس الجمعية بالجنيه</h2>
+<div class="row"><input id="gname" placeholder="الاسم (مثال: جمعية 1)"><input id="gamt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="المبلغ بالجنيه"></div>
+<button class="add full" id="addg">إضافة للشهر</button>
+<button class="add full ghost" id="cancelG" hidden>إلغاء التعديل</button>
+<div id="glist" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+<h2>مصروف جديد</h2>
+<div class="row"><input id="desc" placeholder="الوصف (اختياري)"><input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="المبلغ"></div>
+<div class="row">
+<select id="cur"><option value="EGP">جنيه</option><option value="SAR">ريال</option></select>
+<select id="cat"><option>إيجار</option><option>كهرباء</option><option>مياه</option><option>غاز</option><option>إنترنت</option><option>صيانة</option><option>نظافة</option><option>أثاث وأدوات</option><option>أخرى</option></select>
+</div>
+<button class="add full" id="add">إضافة المصروف</button>
+<button class="add full ghost" id="cancelI" hidden>إلغاء التعديل</button>
+</div>
+
+<div class="card">
+<h2>الديون (فلوس عليا)</h2>
+<div class="row"><input id="dname" placeholder="لمين؟ (الاسم)"><input id="damt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="المبلغ"></div>
+<div class="row"><select id="dcur"><option value="EGP">جنيه</option><option value="SAR">ريال</option></select><input id="dnote" placeholder="ملاحظة (اختياري)"></div>
+<button class="add full" id="addd">إضافة دين</button>
+<button class="add full ghost" id="cancelD" hidden>إلغاء التعديل</button>
+<div id="payrow" hidden style="margin-top:10px"><p class="hint" id="paylbl"></p><div class="row"><input id="payamt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="المبلغ المسدد"><button class="add" id="paybtn">سداد</button><button class="del" id="paycancel">إلغاء</button></div></div>
+<div id="dtotal" style="margin-top:10px;font-weight:700"></div>
+<p class="hint" id="dafter"></p>
+<div id="dlist" style="margin-top:8px"></div>
+</div>
+
+<div class="card"><h2>حسب البند</h2><div id="cats"></div></div>
+<div class="card"><h2>مصاريف الشهر</h2><div id="list"></div></div>
+<div class="card"><h2>نسخة احتياطية</h2>
+<p class="hint">انسخ بياناتك واحفظها (في ملاحظات أو واتساب لنفسك). وفي أي تطبيق جديد الصقها هنا واضغط استرجاع. الاسترجاع بيستبدل البيانات الحالية.</p>
+<textarea id="bk" rows="4" placeholder="الصق النسخة هنا للاسترجاع"></textarea>
+<div class="row" style="margin-top:8px"><button class="add" id="bkcopy" style="flex:1">نسخ بياناتي</button><button class="add" id="bkrest" style="flex:1">استرجاع</button></div>
+<p class="hint" id="bkmsg"></p></div>
+</main>
+<script>
+const KEY="my-apt-egp-v1";
+let S={items:[],gam:[],debts:[],budget:0,budgetE:0,rate:14.3};
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.items))S={items:d.items,gam:Array.isArray(d.gam)?d.gam:[],budget:+d.budget||0,budgetE:+d.budgetE||0,debts:Array.isArray(d.debts)?d.debts:[],rate:+d.rate||14.3}}catch(e){}
+const $=id=>document.getElementById(id);
+const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+$("month").value=ym(new Date());
+$("budget").value=S.budget||"";$("budgetE").value=S.budgetE||"";$("rate").value=S.rate;
+const fmt=n=>n.toLocaleString("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const egp=i=>i.cur==="SAR"?i.amt*S.rate:i.amt;
+const paidOf=d=>d.paid?d.amt:Math.min(d.amt,d.paidAmt||0);
+const leftOf=d=>d.amt-paidOf(d);
+const isPaid=d=>leftOf(d)<0.005;
+function render(){
+const m=$("month").value;
+const its=S.items.filter(i=>i.m===m), gs=S.gam.filter(g=>g.m===m);
+const spent=its.reduce((a,b)=>a+egp(b),0);
+const bEgp=S.budget*S.rate, gTot=gs.reduce((a,b)=>a+b.amt,0), avail=bEgp+S.budgetE+gTot;
+$("conv").textContent=S.budget>0?`${fmt(S.budget)} ريال = ${fmt(bEgp)} جنيه`:"";
+const rem=avail-spent;$("leftlbl").textContent=rem<0?"تجاوزت الميزانية بمقدار (بالجنيه)":"المتبقي من الميزانية (بالجنيه)";$("left").textContent=fmt(Math.abs(rem));
+$("fill").style.width=avail>0?Math.min(100,spent/avail*100)+"%":"0%";
+$("sum").textContent=`المتاح ${fmt(avail)} (ميزانية ${fmt(bEgp+S.budgetE)} + جمعيات ${fmt(gTot)}) — المصروف ${fmt(spent)}`;
+$("glist").innerHTML=gs.map(g=>`<div class="line"><div>${esc(g.name)}</div><div><b class="pos">${fmt(g.amt)}</b><button class="edit" data-eg="${g.id}">تعديل</button><button class="del" data-g="${g.id}" aria-label="حذف">حذف</button></div></div>`).join("");
+const dEgp=d=>d.cur==="SAR"?d.amt*S.rate:d.amt;
+const dTot=S.debts.reduce((a,d)=>a+leftOf(d)*(d.cur==="SAR"?S.rate:1),0);
+$("dtotal").textContent=`إجمالي اللي عليك: ${fmt(dTot)} جنيه`;
+const after=rem-dTot;
+$("dafter").textContent=dTot>0?(after<0?`ناقصك ${fmt(Math.abs(after))} جنيه عشان تسدد كل الديون`:`المتبقي بعد سداد الديون: ${fmt(after)} جنيه`):"";
+$("dlist").innerHTML=S.debts.length?S.debts.map(d=>{const pdv=isPaid(d),L=leftOf(d),cl=d.cur==="SAR"?"ريال":"جنيه";return `<div class="line" style="flex-wrap:wrap;${pdv?'opacity:.6':''}"><div>${esc(d.name)}${pdv?' ✓ (اتسدد)':''}<small>${esc(d.note||"")}</small><small>الدين ${fmt(d.amt)} ${cl} — مسدد ${fmt(paidOf(d))} — باقي ${fmt(L)} ${cl}</small></div><div><b>${fmt(L*(d.cur==="SAR"?S.rate:1))}</b></div><div style="width:100%;display:flex;flex-wrap:wrap;gap:4px">${pdv?'':`<button class="edit" data-dpp="${d.id}">سداد جزء</button>`}<button class="edit" data-dp="${d.id}">${pdv?'رجوع':'اتسدد كله'}</button><button class="edit" data-de="${d.id}">تعديل</button><button class="del" data-dd="${d.id}" aria-label="حذف">حذف</button></div></div>`}).join(""):'<p class="empty">لا توجد ديون.</p>';
+const by={};its.forEach(i=>by[i.cat]=(by[i.cat]||0)+egp(i));
+const keys=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+$("cats").innerHTML=keys.length?keys.map(k=>`<div class="cat"><div><span>${esc(k)}</span><span>${fmt(by[k])}</span></div><div class="track"><i style="width:${by[k]/spent*100}%"></i></div></div>`).join(""):'<p class="empty">لا توجد بنود في هذا الشهر.</p>';
+$("list").innerHTML=its.length?its.map(i=>`<div class="line"><div>${esc(i.desc)}<small>${esc(i.cat)} — ${esc(i.date)}${i.cur==="SAR"?` — ${fmt(i.amt)} ريال`:""}</small></div><div><b>${fmt(egp(i))}</b><button class="edit" data-ei="${i.id}">تعديل</button><button class="del" data-i="${i.id}" aria-label="حذف">حذف</button></div></div>`).join(""):'<p class="empty">أضف أول مصروف لهذا الشهر.</p>';
+}
+$("month").onchange=render;
+$("saveb").onclick=()=>{S.budget=Math.max(0,parseFloat($("budget").value)||0);S.budgetE=Math.max(0,parseFloat($("budgetE").value)||0);const r=parseFloat($("rate").value);if(r>0)S.rate=r;save();render()};
+$("addg").onclick=()=>{
+const amt=parseFloat($("gamt").value);if(!(amt>0)){$("gamt").focus();return}
+const nm=$("gname").value.trim()||"جمعية";const g0=eG&&S.gam.find(g=>String(g.id)===eG);if(g0){g0.name=nm;g0.amt=amt}else S.gam.push({id:Date.now(),m:$("month").value||ym(new Date()),name:nm,amt});
+resetG();save();render();
+};
+$("add").onclick=()=>{
+const amt=parseFloat($("amt").value);if(!(amt>0)){$("amt").focus();return}
+const i0=eI&&S.items.find(i=>String(i.id)===eI);if(i0){i0.desc=$("desc").value.trim()||$("cat").value;i0.amt=amt;i0.cur=$("cur").value;i0.cat=$("cat").value}else S.items.unshift({id:Date.now(),m:$("month").value||ym(new Date()),desc:$("desc").value.trim()||$("cat").value,amt,cur:$("cur").value,cat:$("cat").value,date:new Date().toLocaleDateString("ar-EG")});
+resetI();save();render();
+};
+let eI=null,eG=null;
+function resetI(){eI=null;$("desc").value="";$("amt").value="";$("add").textContent="إضافة المصروف";$("cancelI").hidden=true}
+function resetG(){eG=null;$("gname").value="";$("gamt").value="";$("addg").textContent="إضافة للشهر";$("cancelG").hidden=true}
+$("cancelI").onclick=resetI;$("cancelG").onclick=resetG;
+$("delb").onclick=()=>{S.budget=0;S.budgetE=0;$("budget").value="";$("budgetE").value="";save();render()};
+$("list").onclick=e=>{const d=e.target.dataset||{};
+if(d.i){S.items=S.items.filter(i=>String(i.id)!==d.i);if(eI===d.i)resetI();save();render()}
+if(d.ei){const it=S.items.find(i=>String(i.id)===d.ei);if(!it)return;eI=d.ei;$("desc").value=it.desc;$("amt").value=it.amt;$("cur").value=it.cur;$("cat").value=it.cat;$("add").textContent="حفظ التعديل";$("cancelI").hidden=false;$("amt").scrollIntoView({block:"center"});$("amt").focus()}};
+$("glist").onclick=e=>{const d=e.target.dataset||{};
+if(d.g){S.gam=S.gam.filter(g=>String(g.id)!==d.g);if(eG===d.g)resetG();save();render()}
+if(d.eg){const g=S.gam.find(g=>String(g.id)===d.eg);if(!g)return;eG=d.eg;$("gname").value=g.name;$("gamt").value=g.amt;$("addg").textContent="حفظ التعديل";$("cancelG").hidden=false;$("gamt").scrollIntoView({block:"center"});$("gamt").focus()}};
+let eD=null;
+function resetD(){eD=null;$("dname").value="";$("damt").value="";$("dnote").value="";$("addd").textContent="إضافة دين";$("cancelD").hidden=true}
+$("cancelD").onclick=resetD;
+let pD=null;
+function hidePay(){pD=null;$("payrow").hidden=true;$("payamt").value=""}
+$("paycancel").onclick=hidePay;
+$("paybtn").onclick=()=>{const x=parseFloat($("payamt").value);const d=S.debts.find(d=>String(d.id)===pD);if(!d||!(x>0)){$("payamt").focus();return}
+const p=paidOf(d);d.paid=false;d.paidAmt=Math.min(d.amt,p+x);hidePay();save();render()};
+$("addd").onclick=()=>{const amt=parseFloat($("damt").value);if(!(amt>0)){$("damt").focus();return}
+const nm=$("dname").value.trim()||"بدون اسم",note=$("dnote").value.trim(),cur=$("dcur").value;
+const d0=eD&&S.debts.find(d=>String(d.id)===eD);
+if(d0){const p=paidOf(d0);d0.paid=false;d0.paidAmt=Math.min(p,amt);d0.name=nm;d0.amt=amt;d0.cur=cur;d0.note=note}else S.debts.unshift({id:Date.now(),name:nm,amt,cur,note,paid:false});
+resetD();save();render()};
+$("dlist").onclick=e=>{const k=e.target.dataset||{};
+if(k.dd){S.debts=S.debts.filter(d=>String(d.id)!==k.dd);if(eD===k.dd)resetD();if(pD===k.dd)hidePay();save();render()}
+if(k.dp){const d=S.debts.find(d=>String(d.id)===k.dp);if(d){if(isPaid(d)){d.paid=false;d.paidAmt=0}else{d.paid=true}save();render()}}
+if(k.dpp){const d=S.debts.find(d=>String(d.id)===k.dpp);if(!d)return;pD=k.dpp;$("paylbl").textContent=`سداد جزء من دين ${d.name} — الباقي ${fmt(leftOf(d))} ${d.cur==="SAR"?"ريال":"جنيه"}`;$("payrow").hidden=false;$("payamt").value="";$("payamt").scrollIntoView({block:"center"});$("payamt").focus()}
+if(k.de){const d=S.debts.find(d=>String(d.id)===k.de);if(!d)return;eD=k.de;$("dname").value=d.name;$("damt").value=d.amt;$("dcur").value=d.cur;$("dnote").value=d.note||"";$("addd").textContent="حفظ التعديل";$("cancelD").hidden=false;$("damt").scrollIntoView({block:"center"});$("damt").focus()}};
+function bkMsg(t){$("bkmsg").textContent=t}
+$("bkcopy").onclick=async()=>{const t=JSON.stringify(S);$("bk").value=t;$("bk").select();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{ok=document.execCommand("copy")}catch(e2){}}bkMsg(ok?"اتنسخت البيانات. الصقها في مكان آمن.":"اضغط مطولاً على الخانة واختار نسخ.")};
+$("bkrest").onclick=()=>{try{const d=JSON.parse($("bk").value.trim());if(!d||!Array.isArray(d.items))throw 0;S={items:d.items,gam:Array.isArray(d.gam)?d.gam:[],debts:Array.isArray(d.debts)?d.debts:[],budget:+d.budget||0,budgetE:+d.budgetE||0,rate:+d.rate||14.3};save();$("budget").value=S.budget||"";$("budgetE").value=S.budgetE||"";$("rate").value=S.rate;$("bk").value="";render();bkMsg("اتسترجعت البيانات.")}catch(e){bkMsg("النسخة مش صحيحة. تأكد إنك لصقتها كاملة.")}};
+render();
+</script>
+</body>
+</html>
